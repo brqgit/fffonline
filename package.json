@@ -32,10 +32,8 @@
     }
   },
   "overrides": {
-    "engine": {
-      "io-client": {
-        "ws": "^8.23.0"
-      }
+    "engine.io-client": {
+      "ws": "^8.23.0"
     }
   }
 }
