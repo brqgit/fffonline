@@ -1,7 +1,7 @@
 const express = require('express');
 const http = require('http');
 const path = require('path');
-const fs = require('fs');
+const { mountLiveReload } = require('./scripts/live-reload');
 const { Server } = require('socket.io');
 const { randomUUID } = require('crypto');
 
@@ -19,35 +19,9 @@ const rooms = new Map();
 
 // Informações de jogadores (ex.: saldo de ouro) em memória
 const players = new Map();
-const liveReloadClients = new Set();
-let liveReloadTimer = null;
-
-function broadcastLiveReload() {
-  for (const res of liveReloadClients) {
-    try {
-      res.write(`data: reload\n\n`);
-    } catch (_) {}
-  }
-}
-
-function queueLiveReload() {
-  clearTimeout(liveReloadTimer);
-  liveReloadTimer = setTimeout(broadcastLiveReload, 90);
-}
-
+app.disable('x-powered-by');
 app.use(express.json());
-
-app.get('/__live_reload', (req, res) => {
-  res.setHeader('Content-Type', 'text/event-stream');
-  res.setHeader('Cache-Control', 'no-cache, no-transform');
-  res.setHeader('Connection', 'keep-alive');
-  res.flushHeaders();
-  res.write('retry: 400\n\n');
-  liveReloadClients.add(res);
-  req.on('close', () => {
-    liveReloadClients.delete(res);
-  });
-});
+mountLiveReload(app, server, __dirname, require.main === module && process.env.NODE_ENV !== 'production');
 
 app.get('/favicon.ico', (req, res) => {
   res.sendFile(path.join(__dirname, 'favicon.ico'));
@@ -56,11 +30,6 @@ app.get('/favicon.ico', (req, res) => {
 app.use('/vendor/three', express.static(path.join(__dirname, 'node_modules', 'three', 'build')));
 app.use('/vendor/pixi', express.static(path.join(__dirname, 'node_modules', 'pixi.js', 'dist')));
 app.use(express.static(path.join(__dirname, 'public')));
-
-try {
-  fs.watch(path.join(__dirname, 'public'), { recursive: true }, () => queueLiveReload());
-  fs.watch(path.join(__dirname, 'server.js'), () => queueLiveReload());
-} catch (_) {}
 
 // Endpoint simples para registrar compras da loja
 app.post('/api/purchase', (req, res) => {
