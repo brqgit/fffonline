@@ -30,5 +30,12 @@
     "transform": {
       "^.+\\.js$": "babel-jest"
     }
+  },
+  "overrides": {
+    "engine": {
+      "io-client": {
+        "ws": "^8.23.0"
+      }
+    }
   }
 }

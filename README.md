@@ -1,69 +1,32 @@
-# fffonline
-FFF Online is a standalone project builded with GPT
+# Farm Fight Formula Online
 
-## Tests
+A browser card-battle prototype with solo play and two-player rooms. The interface is currently in Brazilian Portuguese.
 
-Install dependencies and run the test suite with:
+## Run locally
 
-```
-npm test
-```
-FFF Online é um projeto independente construído com GPT.
+Use Node.js 20 or later and npm.
 
-## Requisitos
-
-- [Node.js](https://nodejs.org/) >= 20
-- npm
-- Dependências: [Express](https://expressjs.com/) e [Socket.IO](https://socket.io/)
-
-## Instalação
-
-```bash
-git clone <URL-do-repositório>
+```sh
+git clone https://github.com/brqgit/fffonline.git
 cd fffonline
-npm install
-```
-
-## Execução
-
-```bash
+npm ci
 npm start
 ```
 
-O servidor é iniciado em `http://localhost:3000` por padrão.
+Open http://localhost:3000. To exercise multiplayer, open two browser sessions, host a room in one, and join it in the other. Run `npm test -- --runInBand` for the Jest suite. There is no frontend build step. Set `PORT` to override the default and `NODE_ENV=production` to disable development live reload.
 
-## Build/Produção
+## Architecture
 
-Não há etapa de build. Para ambiente de produção, garanta que as dependências estejam instaladas e execute:
+| Path | Responsibility |
+| --- | --- |
+| `server.js` | Express entry point, static files, shop endpoint and Socket.IO room events. |
+| `public/index.html`, `public/css/`, `public/js/` | Browser entry point, styling, game state, input and rendering. |
+| `js/` | Additional game modules, including modules exercised by Jest. Follow the imports and script tags before changing similarly named files. |
+| `scripts/` | Local development tooling, including the live-reload implementation. |
+| `tests/` | Server, card, shop and story-mode tests. |
 
-```bash
-NODE_ENV=production npm start
-```
+The server relays multiplayer messages and keeps rooms and shop state in process memory. This is a prototype. A restart clears that state. See the [rendering architecture](docs/visual-architecture.md) for more on the visual layers.
 
-## Estrutura do Projeto
+Use `window.cardNode` from `public/js/game.js` for card previews in the shop, encyclopedia and rewards. Pass cards from the normalized card pool and adjust the surrounding layout in CSS. If art works in the encyclopedia but falls back in the shop, check that the shop uses the shared renderer.
 
-- `js/` – scripts principais do jogo e da aplicação.
-- `public/` – arquivos estáticos (HTML, CSS, imagens e scripts prontos).
-- `server.js` – servidor Express/Socket.IO.
-- `scripts/` – utilidades para desenvolvimento.
-- `docs/` – documentação adicional.
-
-## Notas de Manutenção
-
-- Loja, enciclopédia, recompensas e outras vitrines de carta devem reutilizar o mesmo renderer compartilhado: `cardNode(...)` em [public/js/game.js](public/js/game.js).
-- `cardNode` precisa continuar exposto em `window.cardNode`. Se isso for removido, módulos como a loja caem em fallback visual e deixam de carregar a arte real das cartas.
-- Ao ajustar a loja, não recrie um renderer paralelo para cartas. O fluxo correto é:
-  1. obter cartas do pool normalizado do jogo;
-  2. renderizar com `window.cardNode`;
-  3. limitar ajustes da loja a layout/CSS do container, sem alterar o pipeline de arte da carta.
-- Se a enciclopédia estiver mostrando arte corretamente e a loja não, a primeira verificação deve ser: `window.cardNode` está disponível no escopo global e a loja está usando esse renderer?
-
-## Contribuição
-
-Contribuições são bem-vindas! Abra uma issue ou envie um pull request.
-
-## Links
-
-- [Node.js](https://nodejs.org/)
-- [Express](https://expressjs.com/)
-- [Socket.IO](https://socket.io/)
+See [Contributing](CONTRIBUTING.md), [Security](SECURITY.md), and [Rights and provenance](docs/rights-and-provenance.md).
